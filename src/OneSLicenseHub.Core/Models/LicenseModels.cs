@@ -75,7 +75,7 @@ public sealed class KeyLicenseInfo
 
 public sealed class LicensePlacement
 {
-    public required string DeviceId { get; init; }     // "digi-150" | "digi-151"
+    public required string DeviceId { get; init; }     // "digi-01" | "digi-02"
     public required string DeviceLabel { get; init; }  // "DIGI 01" | "DIGI 02"
     public required int PortNumber { get; init; }
     public string ConnectedHost { get; init; } = string.Empty; // Server the port is forwarded to (RealPort client)

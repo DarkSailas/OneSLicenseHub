@@ -153,7 +153,7 @@ public sealed partial class LicenseHubAggregator : BackgroundService, ILicenseHu
                 if (matching.Count > 0)
                 {
                     lic.Location = string.Join(", ", matching.Select(p =>
-                        p.DeviceId == "digi-150" ? $"DIGI 01: P{p.PortNumber:D2}" : $"DIGI 02: P{p.PortNumber:D2}"));
+                        p.DeviceId == "digi-01" ? $"DIGI 01: P{p.PortNumber:D2}" : $"DIGI 02: P{p.PortNumber:D2}"));
                     lic.Placements = matching.Select(ToPlacement).ToList();
                     if (string.IsNullOrEmpty(lic.Medium)) lic.Medium = "Аппаратная";
                 }
@@ -187,7 +187,7 @@ public sealed partial class LicenseHubAggregator : BackgroundService, ILicenseHu
                             p.ConnectedClientHost.Equals(srvName, StringComparison.OrdinalIgnoreCase)))));
 
                     lic.Location = srvPort != null
-                        ? (srvPort.DeviceId == "digi-150" ? $"DIGI 01: P{srvPort.PortNumber:D2}" : $"DIGI 02: P{srvPort.PortNumber:D2}")
+                        ? (srvPort.DeviceId == "digi-01" ? $"DIGI 01: P{srvPort.PortNumber:D2}" : $"DIGI 02: P{srvPort.PortNumber:D2}")
                         : srvName.Equals(srvAddr, StringComparison.OrdinalIgnoreCase) ? srvAddr : $"{srvName} ({srvAddr})";
                 }
             }
@@ -443,7 +443,7 @@ public sealed partial class LicenseHubAggregator : BackgroundService, ILicenseHu
 
             // 1. Dalion matching
             // 1. Dalion matching
-            if (host.Contains("dalion") || desc.Contains("dalion") || hwProduct.Contains("dalion") || (port.DeviceId == "digi-151" && port.PortNumber == 11))
+            if (host.Contains("dalion") || desc.Contains("dalion") || hwProduct.Contains("dalion") || (port.DeviceId == "digi-02" && port.PortNumber == 11))
             {
                 var match = licenses.FirstOrDefault(l => l.Category.Contains("Далион", StringComparison.OrdinalIgnoreCase) || l.ProductName.Contains("Далион", StringComparison.OrdinalIgnoreCase));
                 port.LicenseInfo = match != null ? new KeyLicenseInfo
@@ -467,35 +467,11 @@ public sealed partial class LicenseHubAggregator : BackgroundService, ILicenseHu
                 };
             }
             // 2. Guardant / Ювелирсофт (YUVERS+)
-            else if (hwMan.Contains("aktiv") || hwProduct.Contains("guardant") || host.Contains("key05") || (port.DeviceId == "digi-151" && port.PortNumber is 5 or 10))
+            else if (hwMan.Contains("aktiv") || hwProduct.Contains("guardant") || host.Contains("key05") || (port.DeviceId == "digi-02" && port.PortNumber is 5 or 10))
             {
                 KeyLicenseInfo? assignedLic = null;
 
-                if (port.DeviceId == "digi-150" && (port.PortNumber == 10 || port.PortNumber == 15))
-                {
-                    assignedLic = guardantPool.FirstOrDefault(l => l.DongleId.Equals("0x1A2B3C01", StringComparison.OrdinalIgnoreCase)) ?? guardantPool.FirstOrDefault(l => l.TotalCapacity == 110);
-                }
-                else if (port.DeviceId == "digi-150" && (port.PortNumber == 11 || port.PortNumber == 16))
-                {
-                    assignedLic = guardantPool.FirstOrDefault(l => l.DongleId.Equals("0x1A2B3C02", StringComparison.OrdinalIgnoreCase)) ?? guardantPool.FirstOrDefault(l => l.TotalCapacity == 31);
-                }
-                else if (port.DeviceId == "digi-150" && (port.PortNumber == 14 || port.PortNumber == 18))
-                {
-                    assignedLic = guardantPool.FirstOrDefault(l => l.DongleId.Equals("0x1A2B3C03", StringComparison.OrdinalIgnoreCase)) ?? guardantPool.FirstOrDefault(l => l.TotalCapacity == 10);
-                }
-                else if (port.DeviceId == "digi-150" && port.PortNumber == 17)
-                {
-                    assignedLic = guardantPool.FirstOrDefault(l => l.DongleId.Equals("0x1A2B3C04", StringComparison.OrdinalIgnoreCase)) ?? guardantPool.FirstOrDefault(l => l.TotalCapacity == 11);
-                }
-                else if (port.DeviceId == "digi-151" && port.PortNumber == 5)
-                {
-                    assignedLic = guardantPool.FirstOrDefault(l => l.DongleId.Equals("0x1A2B3C05", StringComparison.OrdinalIgnoreCase)) ?? guardantPool.FirstOrDefault(l => l.TotalCapacity == 16);
-                }
-                else if (port.DeviceId == "digi-151" && port.PortNumber == 10)
-                {
-                    assignedLic = guardantPool.FirstOrDefault(l => l.DongleId.Equals("0x1A2B3C04", StringComparison.OrdinalIgnoreCase)) ?? guardantPool.FirstOrDefault(l => l.TotalCapacity == 11);
-                }
-                else if (guardantAssignedIndex < guardantPool.Count)
+                if (guardantAssignedIndex < guardantPool.Count)
                 {
                     assignedLic = guardantPool[guardantAssignedIndex % guardantPool.Count];
                     guardantAssignedIndex++;
@@ -528,7 +504,7 @@ public sealed partial class LicenseHubAggregator : BackgroundService, ILicenseHu
                 }
             }
             // 3. 1C:СЛК 3.0 (Катран)
-            else if (host.Contains("key08") || host.Contains("key09") || (port.DeviceId == "digi-151" && port.PortNumber == 7))
+            else if (host.Contains("key08") || host.Contains("key09") || (port.DeviceId == "digi-02" && port.PortNumber == 7))
             {
                 var slkMatch = slkPool.FirstOrDefault();
                 port.LicenseInfo = slkMatch != null ? new KeyLicenseInfo
@@ -558,22 +534,22 @@ public sealed partial class LicenseHubAggregator : BackgroundService, ILicenseHu
                 int? capacity = 50;
 
                 // Server 64-bit dongles on application servers
-                if (hwProduct.Contains("3.25") || (hwProduct.Contains("sentinel") && host.Contains("sql")) || (port.DeviceId == "digi-150" && port.PortNumber is 1 or 2 or 3 or 4 or 6 or 13) || (port.DeviceId == "digi-151" && port.PortNumber == 13))
+                if (hwProduct.Contains("3.25") || (hwProduct.Contains("sentinel") && host.Contains("sql")) || (port.DeviceId == "digi-01" && port.PortNumber is 1 or 2 or 3 or 4 or 6 or 13) || (port.DeviceId == "digi-02" && port.PortNumber == 13))
                 {
                     prodName = "1С:Предприятие 8 (Сервер 64-bit / x86-64)";
                     licType = "Серверная лицензия (Enterprise x64)";
                     capacity = 1;
                 }
-                else if (hwProduct.Contains("2.17") || port.DeviceId == "digi-151")
+                else if (hwProduct.Contains("2.17") || port.DeviceId == "digi-02")
                 {
                     prodName = "1С:Предприятие 8 (Клиентская лицензия NetHASP)";
                     licType = "Сетевой многопользовательский пул NetHASP LM";
 
                     // Calibrated seat capacities per production host
-                    if (host.Contains("app01") || (port.DeviceId == "digi-151" && port.PortNumber == 4)) capacity = 300;
-                    else if (host.Contains("key02") || host.Contains("app07") || (port.DeviceId == "digi-151" && port.PortNumber is 3 or 8)) capacity = 100;
-                    else if (host.Contains("key03") || (port.DeviceId == "digi-150" && port.PortNumber == 5) || (port.DeviceId == "digi-151" && port.PortNumber == 12)) capacity = 100;
-                    else if (host.Contains("app-dev") || (port.DeviceId == "digi-151" && port.PortNumber == 2)) capacity = 20;
+                    if (host.Contains("app01") || (port.DeviceId == "digi-02" && port.PortNumber == 4)) capacity = 300;
+                    else if (host.Contains("key02") || host.Contains("app07") || (port.DeviceId == "digi-02" && port.PortNumber is 3 or 8)) capacity = 100;
+                    else if (host.Contains("key03") || (port.DeviceId == "digi-01" && port.PortNumber == 5) || (port.DeviceId == "digi-02" && port.PortNumber == 12)) capacity = 100;
+                    else if (host.Contains("app-dev") || host.Contains("173.0.5") || (port.DeviceId == "digi-02" && port.PortNumber == 2)) capacity = 20;
                     else capacity = 50;
                 }
 
@@ -632,7 +608,7 @@ public sealed partial class LicenseHubAggregator : BackgroundService, ILicenseHu
 
             if (port.LicenseInfo != null)
             {
-                port.LicenseInfo.Location = port.DeviceId == "digi-150"
+                port.LicenseInfo.Location = port.DeviceId == "digi-01"
                     ? $"DIGI 01: P{port.PortNumber:D2}"
                     : $"DIGI 02: P{port.PortNumber:D2}";
                 // Whatever licence is attributed to a physical port, the thing in the port is a hardware key
@@ -649,7 +625,7 @@ public sealed partial class LicenseHubAggregator : BackgroundService, ILicenseHu
     private static LicensePlacement ToPlacement(DigiPortModel port) => new()
     {
         DeviceId = port.DeviceId,
-        DeviceLabel = port.DeviceId == "digi-150" ? "DIGI 01" : "DIGI 02",
+        DeviceLabel = port.DeviceId == "digi-01" ? "DIGI 01" : "DIGI 02",
         PortNumber = port.PortNumber,
         ConnectedHost = ShortHost(port.ConnectedClientHost),
         ConnectedIp = port.ConnectedClientIp
@@ -703,7 +679,7 @@ public sealed partial class LicenseHubAggregator : BackgroundService, ILicenseHu
             }
         }
 
-        // 2. Dynamically harvest from license active processes (e.g. "APP-DEV-01 (192.168.1.50) - ...")
+        // 2. Dynamically harvest from license active processes (e.g. "LAB-S-APP-DEV (192.0.2.6) - ...")
         foreach (var lic in licenses)
         {
             foreach (var proc in lic.ActiveProcesses)

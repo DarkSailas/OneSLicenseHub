@@ -16,8 +16,8 @@ public class ParserTests
                 </div>
                 <div class="info-block">
                     <ul class="licenses">
-                        <li class="license enabled virtual" id="1000001">
-                            <div class="license-keyno">С/Н 1000001 <span class="license-regno">(рег.№ 10000001)</span></div>
+                        <li class="license enabled virtual" id="1111111">
+                            <div class="license-keyno">С/Н 1111111 <span class="license-regno">(рег.№ 12345678)</span></div>
                             <div class="license-keytype">Основной 1 лиц.</div>
                             <div class="license-itn">ИНН 7700000000</div>
                             <div class="license-iec">КПП 770001001</div>
@@ -29,17 +29,17 @@ public class ParserTests
         </ul>
         """;
 
-        var result = SlkInspectorService.ParseSlkHtml(sampleHtml, "192.168.1.20:9099");
+        var result = SlkInspectorService.ParseSlkHtml(sampleHtml, "192.0.2.161:9099");
 
         Assert.NotEmpty(result);
         var lic = result[0];
         Assert.Equal("1C:СЛК 3.0", lic.Category);
         Assert.Contains("1С:Управление микрофинансовой организацией", lic.ProductName);
-        Assert.Equal("1000001", lic.DongleId);
-        Assert.Equal("10000001", lic.RegistrationNumber);
+        Assert.Equal("1111111", lic.DongleId);
+        Assert.Equal("12345678", lic.RegistrationNumber);
         Assert.Equal(1, lic.TotalCapacity);
-        Assert.Equal("192.168.1.20:9099", lic.SourceServer);
-        Assert.Contains("Сервер: 192.168.1.20:9099", lic.DetailsSummary);
+        Assert.Equal("192.0.2.161:9099", lic.SourceServer);
+        Assert.Contains("Сервер: 192.0.2.161:9099", lic.DetailsSummary);
     }
 
     [Fact]
@@ -77,14 +77,14 @@ public class ParserTests
     public void GuardantParser_ShouldExtractYuversKeys()
     {
         const string sampleHtml = """
-        <a href="objparams.htm?code=1000000001">YUVERS+</a>
+        <a href="objparams.htm?code=1234567890">YUVERS+</a>
         <a href="objparams.htm?dongle_id=439041025">Guardant Net II (0x1A2B3C01)</a>
         <a href="objparams.htm?dongle_id=439041025&lms_id=-1">Общий ресурс ключа  (0/110)</a>
-        <ol><a href="objparams.htm?lic_id=0">rphost.exe (app-server-01.corp.local)</a></ol>
-        <ol><a href="objparams.htm?lic_id=1">rphost.exe (app-server-01.corp.local)</a></ol>
+        <ol><a href="objparams.htm?lic_id=0">rphost.exe (lab-s-app03.example.int)</a></ol>
+        <ol><a href="objparams.htm?lic_id=1">rphost.exe (lab-s-app03.example.int)</a></ol>
         """;
 
-        var result = GuardantInspectorService.ParseGuardantHtml(sampleHtml, "192.168.1.30:3185");
+        var result = GuardantInspectorService.ParseGuardantHtml(sampleHtml, "192.0.2.157:3185");
 
         Assert.NotEmpty(result);
         var lic = result[0];
@@ -129,8 +129,8 @@ public class ParserTests
         {
         "ndx":"1",
         "ven":"DWRDA",
-        "haspname":"100000000000000001",
-        "haspid":"100000000000000001",
+        "haspname":"545692360977219728",
+        "haspid":"545692360977219728",
         "file":"0x0001",
         "ip":"Local",
         "fid":"99",
@@ -141,12 +141,12 @@ public class ParserTests
         }
         """;
 
-        var result = SentinelInspectorService.ParseSentinelFeatures(sampleHtml, "192.168.1.40:1947");
+        var result = SentinelInspectorService.ParseSentinelFeatures(sampleHtml, "192.0.2.22:1947");
 
         Assert.NotEmpty(result);
         var lic = result[0];
         Assert.Contains("Далион", lic.ProductName);
-        Assert.Equal("100000000000000001", lic.DongleId);
+        Assert.Equal("545692360977219728", lic.DongleId);
         Assert.Equal("99", lic.ProgramNumber);
         Assert.Equal("Sentinel / Далион", lic.Category);
         Assert.True(lic.IsLocalKey);

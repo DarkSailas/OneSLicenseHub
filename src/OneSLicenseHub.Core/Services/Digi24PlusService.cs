@@ -204,7 +204,7 @@ public sealed partial class Digi24PlusService(
             }
         }
 
-        // clients.0.id=app-server-02, clients.0.groups.0=group02
+        // clients.0.id=lab-s-app02, clients.0.groups.0=group02
         for (int c = 0; c < 50; c++)
         {
             if (kv.TryGetValue($"clients.{c}.id", out var clientId))

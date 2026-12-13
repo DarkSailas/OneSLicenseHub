@@ -1,45 +1,18 @@
-## Build and output directories
-[Bb]in/
-[Oo]bj/
-[Ll]og/
-[Ll]ogs/
+bin/
+obj/
 publish/
-dist/
-TestResults/
-
-## User-specific files
-*.rsuser
-*.suo
-*.user
-*.userosscache
-*.sln.docstates
-*.userprefs
-
-## Visual Studio & JetBrains Rider
 .vs/
 .idea/
-*.swp
-*~
-Thumbs.db
-[Ee]xpress/
-
-## OS generated
-.DS_Store
-ehthumbs.db
-desktop.ini
-
-## Testing & coverage
-*.trx
-coverage.opencover.xml
-
-## Logs, runtime dumps & Playwright artifacts
-*.log
-*.log.*
-overview.json
+.serena/
 .playwright-cli/
-test-results/
-playwright-report/
-.vscode/
-
-## Local secrets (real infrastructure config must never be committed)
+*.user
+*.log
+logs/
+data/
+*.zip
+*.bak
+*.pfx
+.env
+appsettings.local.json
 appsettings.Production.json
+state.json

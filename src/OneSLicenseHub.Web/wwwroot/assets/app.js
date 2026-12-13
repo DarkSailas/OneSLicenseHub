@@ -1,7 +1,7 @@
 // OneSLicenseHub Client Application — Oxide Computer Company Style Reference
 let state = {
   overview: null,
-  activeView: 'digi-150', // 'digi-150' by default, 'digi-151', 'both', 'catalog'
+  activeView: 'digi-01', // 'digi-01' by default, 'digi-02', 'both', 'catalog'
   filterCategory: 'all',
   filterStatus: 'all',
   filterEnv: 'all',        // catalog: 'all' | 'PROD' | 'DEV'
@@ -71,7 +71,7 @@ const detailDrawer = document.getElementById('detailDrawer');
 const btnCloseDrawer = document.getElementById('btnCloseDrawer');
 
 // Init
-const VIEWS = ['digi-150', 'digi-151', 'both', 'catalog'];
+const VIEWS = ['digi-01', 'digi-02', 'both', 'catalog'];
 
 // Switches the main view; the URL hash (#catalog, #both, ...) makes every view linkable
 function selectView(view, updateHash = true) {
@@ -291,8 +291,8 @@ function setupEventListeners() {
 
 function applyViewVisibility() {
   const isBoth = state.activeView === 'both';
-  const is150 = state.activeView === 'digi-150' || isBoth;
-  const is151 = state.activeView === 'digi-151' || isBoth;
+  const is150 = state.activeView === 'digi-01' || isBoth;
+  const is151 = state.activeView === 'digi-02' || isBoth;
   const isCatalog = state.activeView === 'catalog';
   document.body.dataset.view = state.activeView; // CSS hides per-hub device controls in the combined view
 
@@ -391,8 +391,8 @@ async function loadData(force = false) {
 
 function updateHealthStatus() {
   if (!state.overview) return;
-  const d150 = state.overview.devices.find(d => d.id === 'digi-150');
-  const d151 = state.overview.devices.find(d => d.id === 'digi-151');
+  const d150 = state.overview.devices.find(d => d.id === 'digi-01');
+  const d151 = state.overview.devices.find(d => d.id === 'digi-02');
 
   const s150 = d150 ? d150.status.toUpperCase() : 'OFFLINE';
   const s151 = d151 ? d151.status.toUpperCase() : 'OFFLINE';
@@ -415,7 +415,7 @@ function renderMetrics() {
   elValTotalCapacity.textContent = o.totalLicensesCapacity;
 
   // Digi 150 summaries
-  const d150 = o.devices.find(d => d.id === 'digi-150');
+  const d150 = o.devices.find(d => d.id === 'digi-01');
   if (d150) {
     const occ150 = d150.ports.filter(p => p.hasDevice).length;
     const inUse150 = d150.ports.filter(p => p.status === 'InUse').length;
@@ -427,7 +427,7 @@ function renderMetrics() {
   }
 
   // Digi 151 summaries
-  const d151 = o.devices.find(d => d.id === 'digi-151');
+  const d151 = o.devices.find(d => d.id === 'digi-02');
   if (d151) {
     const occ151 = d151.ports.filter(p => p.hasDevice).length;
     const inUse151 = d151.ports.filter(p => p.status === 'InUse').length;
@@ -506,11 +506,11 @@ function renderDeviceSpecs(d150, d151) {
 function renderAllTables() {
   if (!state.overview) return;
 
-  if (state.activeView === 'both' || state.activeView === 'digi-150') {
-    renderHubTable('digi-150', elTbodyDigi150);
+  if (state.activeView === 'both' || state.activeView === 'digi-01') {
+    renderHubTable('digi-01', elTbodyDigi150);
   }
-  if (state.activeView === 'both' || state.activeView === 'digi-151') {
-    renderHubTable('digi-151', elTbodyDigi151);
+  if (state.activeView === 'both' || state.activeView === 'digi-02') {
+    renderHubTable('digi-02', elTbodyDigi151);
   }
   if (state.activeView === 'catalog') {
     renderCatalogTable();
@@ -894,7 +894,7 @@ function getLicenseLocationBadgeHtml(lic) {
       )
     );
     if (port) {
-      const digiLabel = port.deviceId === 'digi-150' ? 'DIGI 01' : (port.deviceId === 'digi-151' ? 'DIGI 02' : port.deviceName);
+      const digiLabel = port.deviceId === 'digi-01' ? 'DIGI 01' : (port.deviceId === 'digi-02' ? 'DIGI 02' : port.deviceName);
       const portNum = port.portNumber < 10 ? '0' + port.portNumber : port.portNumber;
       loc = `${digiLabel}: P${portNum}`;
     }
@@ -993,7 +993,7 @@ function portLabel(pl) {
 // Column 1: where the key is plugged in (Digi port) or where the licence lives (server)
 function getWhereHtml(lic, pl) {
   if (pl) {
-    const digiCls = pl.deviceId === 'digi-150' ? 'conn-digi01' : 'conn-digi02';
+    const digiCls = pl.deviceId === 'digi-01' ? 'conn-digi01' : 'conn-digi02';
     return `<div class="stack-line"><span class="conn-chip ${digiCls}" data-hl="port:${escapeHtml(pl.deviceId)}:${pl.portNumber}" title="${escapeHtml(pl.deviceLabel)}, USB-порт ${pl.portNumber}"><span class="loc-dot"></span>${escapeHtml(portLabel(pl))}</span></div>`;
   }
 
